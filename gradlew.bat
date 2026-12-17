@@ -45,6 +45,12 @@ set JAVA_EXE=java.exe
 %JAVA_EXE% -version >NUL 2>&1
 if %ERRORLEVEL% equ 0 goto execute
 
+@rem Fall back to the Java bundled with this WPILib release.
+if exist "%PUBLIC%\wpilib\2027_alpha7\jdk\bin\java.exe" (
+    set "JAVA_HOME=%PUBLIC%\wpilib\2027_alpha7\jdk"
+    goto findJavaFromJavaHome
+)
+
 echo. 1>&2
 echo ERROR: JAVA_HOME is not set and no 'java' command could be found in your PATH. 1>&2
 echo. 1>&2
