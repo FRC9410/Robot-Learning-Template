@@ -1,4 +1,4 @@
-package frc.robot.subsystems;
+package frc.robot.mechanisms;
 
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.NeutralOut;
@@ -7,21 +7,21 @@ import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
+import org.wpilib.command3.Mechanism;
+import org.wpilib.telemetry.Telemetry;
 
 /**
- * An example subsystem: one TalonFX motor, like a roller or flywheel.
+ * An example mechanism: one TalonFX motor, like a roller or flywheel.
  *
- * <p>A subsystem is one part of the robot (intake, shooter, arm...). It owns that part's hardware
- * and has simple methods like {@link #setVelocity(double)} and {@link #stop()}. It should NOT decide
- * when to do things. That's the job of commands.
+ * <p>A mechanism is one part of the robot (intake, shooter, arm...). In 2026 these were called
+ * subsystems. It owns that part's hardware and has simple methods like {@link #setVelocity(double)}
+ * and {@link #stop()}. It should NOT decide when to do things. That's the job of commands.
  *
- * <p>To make a new subsystem: copy this file, rename it, add a group for it in {@code Constants},
- * and create it in {@code RobotContainer}.
+ * <p>To make a new mechanism: copy this file, rename it, add a group for it in {@code Constants},
+ * and create it in {@code Robot}.
  */
-public class ExampleSubsystem extends SubsystemBase {
+public class ExampleMechanism implements Mechanism {
 
   // The motor. Note the second argument: it has to say which CAN bus the motor is on.
   private final TalonFX motor =
@@ -34,7 +34,7 @@ public class ExampleSubsystem extends SubsystemBase {
 
   private double targetVelocityRps = 0;
 
-  public ExampleSubsystem() {
+  public ExampleMechanism() {
     TalonFXConfiguration config = new TalonFXConfiguration();
 
     config.MotorOutput.NeutralMode = Constants.Example.NEUTRAL_MODE;
@@ -53,6 +53,10 @@ public class ExampleSubsystem extends SubsystemBase {
     config.Slot0.kV = Constants.Example.KV;
 
     motor.getConfigurator().apply(config);
+
+    // Mechanisms have no periodic() method in 2027. This asks the scheduler to call
+    // logTelemetry() every 20 ms instead.
+    getRegisteredScheduler().addPeriodic(this::logTelemetry);
   }
 
   /** Spins the motor at a speed, in rotations per second. The TalonFX holds that speed itself. */
@@ -83,11 +87,10 @@ public class ExampleSubsystem extends SubsystemBase {
     return Math.abs(getVelocityRps() - targetVelocityRps) < 1.0;
   }
 
-  /** Runs every 20 ms. Use it to put values on the dashboard, not to move motors. */
-  @Override
-  public void periodic() {
-    SmartDashboard.putNumber("Example/Velocity RPS", getVelocityRps());
-    SmartDashboard.putNumber("Example/Target RPS", targetVelocityRps);
-    SmartDashboard.putBoolean("Example/At Target", isAtTargetVelocity());
+  /** Puts values on the dashboard and in the log. Telemetry replaces 2026's SmartDashboard. */
+  private void logTelemetry() {
+    Telemetry.log("Example/Velocity RPS", getVelocityRps());
+    Telemetry.log("Example/Target RPS", targetVelocityRps);
+    Telemetry.log("Example/At Target", isAtTargetVelocity());
   }
 }

@@ -4,69 +4,33 @@
 
 package frc.robot;
 
-import edu.wpi.first.wpilibj.TimedRobot;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import frc.robot.mechanisms.ExampleMechanism;
+import org.wpilib.command3.Scheduler;
+import org.wpilib.command3.button.CommandGamepad;
+import org.wpilib.framework.OpModeRobot;
 
-public class Robot extends TimedRobot {
-  private Command m_autonomousCommand;
+/**
+ * The robot. It creates every mechanism and controller once, and runs the command scheduler.
+ *
+ * <p>What the robot does in each mode lives in OpModes (see the {@code opmodes} folder). Any class
+ * in this package or below marked {@code @Teleop}, {@code @Autonomous} or {@code @Utility} shows up
+ * in Driver Station's list automatically. The OpMode gets this {@code Robot} passed in, so it can
+ * use the mechanisms and controllers below.
+ */
+public class Robot extends OpModeRobot {
 
-  private final RobotContainer m_robotContainer;
+  // --- Mechanisms ---
+  // Create each mechanism here, once.
+  public final ExampleMechanism example = new ExampleMechanism();
 
-  public Robot() {
-    m_robotContainer = new RobotContainer();
-  }
+  // --- Controllers ---
+  public final CommandGamepad driverController =
+      new CommandGamepad(Constants.OI.DRIVER_CONTROLLER_PORT);
 
+  /** Runs every 20 ms, in every mode. */
   @Override
   public void robotPeriodic() {
-    CommandScheduler.getInstance().run();
+    // Runs the commands. Nothing command-based works without this line.
+    Scheduler.getDefault().run();
   }
-
-  @Override
-  public void disabledInit() {}
-
-  @Override
-  public void disabledPeriodic() {}
-
-  @Override
-  public void disabledExit() {}
-
-  @Override
-  public void autonomousInit() {
-    m_autonomousCommand = m_robotContainer.getAutonomousCommand();
-
-    if (m_autonomousCommand != null) {
-      CommandScheduler.getInstance().schedule(m_autonomousCommand);
-    }
-  }
-
-  @Override
-  public void autonomousPeriodic() {}
-
-  @Override
-  public void autonomousExit() {}
-
-  @Override
-  public void teleopInit() {
-    if (m_autonomousCommand != null) {
-      m_autonomousCommand.cancel();
-    }
-  }
-
-  @Override
-  public void teleopPeriodic() {}
-
-  @Override
-  public void teleopExit() {}
-
-  @Override
-  public void testInit() {
-    CommandScheduler.getInstance().cancelAll();
-  }
-
-  @Override
-  public void testPeriodic() {}
-
-  @Override
-  public void testExit() {}
 }
